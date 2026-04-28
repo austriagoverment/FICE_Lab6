@@ -1,5 +1,8 @@
-﻿using System.Net.Http;
+﻿using System;
+using System.Net.Http;
 using System.Text.Json;
+using System.Linq;
+using System.Collections.Generic;
 using lab6.models;
 
 var client = new HttpClient();
@@ -38,7 +41,7 @@ while (true)
     }
     else if (choice == "3")
     {
-        request.RequestUri = new Uri("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&count=1");
+        request.RequestUri = new Uri("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&count=3");
     }
     else
     {
@@ -51,16 +54,39 @@ while (true)
         if (response.IsSuccessStatusCode)
         {
             var jsonResponse = await response.Content.ReadAsStringAsync();
-            var data = JsonSerializer.Deserialize<ApiModel>(jsonResponse);
-            
-            Console.WriteLine($"Copyright: {data?.copyright}");
-            Console.WriteLine($"Date: {data?.date}");
-            Console.WriteLine($"Explanation: {data?.explanation}");
-            Console.WriteLine($"HDURL: {data?.hdurl}");
-            Console.WriteLine($"Media Type: {data?.media_type}");
-            Console.WriteLine($"Service Version: {data?.service_version}");
-            Console.WriteLine($"Title: {data?.title}");
-            Console.WriteLine($"URL: {data?.url}");
+
+            if (choice == "1")
+            {
+                var data = JsonSerializer.Deserialize<ApiModel>(jsonResponse);
+                
+                Console.WriteLine($"Copyright: {data?.copyright}");
+                Console.WriteLine($"Date: {data?.date}");
+                Console.WriteLine($"Explanation: {data?.explanation}");
+                Console.WriteLine($"HDURL: {data?.hdurl}");
+                Console.WriteLine($"Media Type: {data?.media_type}");
+                Console.WriteLine($"Service Version: {data?.service_version}");
+                Console.WriteLine($"Title: {data?.title}");
+                Console.WriteLine($"URL: {data?.url}");
+            }
+            else
+            {
+                var dataList = JsonSerializer.Deserialize<List<ApiModel>>(jsonResponse);
+
+                if (dataList != null)
+                {
+                    var processedList = dataList
+                        .Where(x => x.media_type == "image")
+                        .OrderByDescending(x => x.date)
+                        .ToList();
+
+                    foreach (var item in processedList)
+                    {
+                        Console.WriteLine($"\nDate: {item.date}");
+                        Console.WriteLine($"Title: {item.title}");
+                        Console.WriteLine($"URL: {item.url}");
+                    }
+                }
+            }
         }
         else
         {
